@@ -4,7 +4,8 @@ A lightweight, single-page digital portfolio built with semantic HTML, CSS, and 
 
 ## Files
 
-- `index.html` — Semantic page structure, navigation, sections, and accessible saved-projects drawer.
+- `index.html` — Interactive full-screen landing canvas where visitors can drag to draw, toggle the `Pixels` animation, and click anywhere (or press **Enter portfolio**) to enter the site.
+- `portfolio.html` — Main semantic portfolio page, navigation, sections, and accessible saved-projects drawer.
 - `styles.css` — Strict grid layout, single sans-serif typography (`Inter` with system grotesque fallback), bold four-color palette (warm white, near-black, electric blue, vivid orange), responsive breakpoints, and `prefers-reduced-motion` support.
 - `content.js` — **Single file to edit** for your name, role, bio, projects, skills, email, and links. All missing details are left as editable bracketed placeholders.
 - `app.js` — Renders content safely from `content.js`, handles `localStorage` project bookmarking, filter switching, drawer focus trapping, copy-email feedback, and active section highlighting.
@@ -20,5 +21,5 @@ A lightweight, single-page digital portfolio built with semantic HTML, CSS, and 
 
 ## Preview locally
 
-- **Using npm:** From the outer `graphic-portfolio` folder (the folder containing this project folder), run `npm start` and open `http://localhost:8000`. No `npm install` or Python installation is needed.
-- **Direct open:** Double-click `index.html` to open it in your browser (scripts are loaded without ES modules so it works directly over `file://`).
+- **Direct open:** Double-click `index.html` to open the landing canvas in your browser (or `portfolio.html` to open the main portfolio directly). Classic `<script defer>` tags are used so it works over `file://`.
+- **Local server (optional):** Run `python -m http.server 8000` inside this folder and open `http://localhost:8000`.

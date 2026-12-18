@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = "graphic_portfolio_saved_projects_v1";
   const PIXEL_CURSOR_KEY = "graphic_portfolio_pixel_cursor_v1";
+  const SHUTTER_KEY = "graphic_portfolio_shutter_v1";
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   const content = window.PORTFOLIO_CONTENT;
@@ -1063,7 +1064,7 @@
    * Interactive Pop-Up Effects (Letters, Blocks, Images & Portrait Pixels)
    * --------------------------------------------------------------------- */
   function splitTextIntoPopChars(el, small) {
-    if (!el || el.dataset.popSplit === "1") return;
+    if (!el || el.dataset.popSplit === "1" || el.closest('[aria-hidden="true"]')) return;
     const text = el.textContent;
     if (!text || !text.trim()) return;
 
@@ -1161,6 +1162,8 @@
       ".state-pill",
       ".btn-mini",
       ".brand-mark",
+      ".swatch-btn",
+      ".btn-clear-canvas",
     ].join(", ");
 
     scope.querySelectorAll(blockSelectors).forEach((el) => el.classList.add("pop-block"));
@@ -1521,6 +1524,389 @@
   }
 
   /* ------------------------------------------------------------------------
+   * Landing Page Drawing Canvas (Drag to Draw · Click to Enter)
+   * --------------------------------------------------------------------- */
+  function setupLandingCanvas() {
+    const stage = $("landing-stage");
+    const canvas = $("draw-canvas");
+    if (!stage || !canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const TARGET_URL = "./portfolio.html";
+    const DRAG_THRESHOLD = 6;
+    const STROKE_WIDTH = 4;
+
+    let strokes = [];
+    let currentStroke = null;
+    let activePointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let hasDragged = false;
+    let currentColor = "#111111";
+    let navigating = false;
+
+    function navigateToPortfolio() {
+      if (navigating) return;
+      navigating = true;
+      navigateWithShutter(TARGET_URL, "up");
+    }
+
+    function applyStrokeStyle(color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+    }
+
+    function drawFullStroke(stroke) {
+      const pts = stroke.points;
+      if (pts.length < 2) return;
+      applyStrokeStyle(stroke.color, stroke.width);
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 2) {
+        ctx.lineTo(pts[1].x, pts[1].y);
+      } else {
+        for (let i = 1; i < pts.length - 1; i++) {
+          const midX = (pts[i].x + pts[i + 1].x) / 2;
+          const midY = (pts[i].y + pts[i + 1].y) / 2;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x, last.y);
+      }
+      ctx.stroke();
+    }
+
+    function drawLatestSegment(stroke) {
+      const pts = stroke.points;
+      const len = pts.length;
+      if (len < 2) return;
+      applyStrokeStyle(stroke.color, stroke.width);
+      ctx.beginPath();
+      if (len === 2) {
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+      } else {
+        const p0 = pts[len - 3];
+        const p1 = pts[len - 2];
+        const p2 = pts[len - 1];
+        const startMidX = (p0.x + p1.x) / 2;
+        const startMidY = (p0.y + p1.y) / 2;
+        const endMidX = (p1.x + p2.x) / 2;
+        const endMidY = (p1.y + p2.y) / 2;
+        ctx.moveTo(startMidX, startMidY);
+        ctx.quadraticCurveTo(p1.x, p1.y, endMidX, endMidY);
+      }
+      ctx.stroke();
+    }
+
+    function resizeAndRedraw() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = stage.clientWidth || window.innerWidth;
+      const h = stage.clientHeight || window.innerHeight;
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      strokes.forEach(drawFullStroke);
+    }
+
+    resizeAndRedraw();
+
+    stage.addEventListener("pointerdown", (event) => {
+      if (navigating || activePointerId !== null) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (event.target instanceof Element && event.target.closest("[data-landing-ui]")) return;
+
+      activePointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+      hasDragged = false;
+      currentStroke = {
+        color: currentColor,
+        width: STROKE_WIDTH,
+        points: [{ x: startX, y: startY }],
+      };
+
+      try {
+        stage.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable.
+      }
+    });
+
+    stage.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== activePointerId || !currentStroke) return;
+      const x = event.clientX;
+      const y = event.clientY;
+
+      if (!hasDragged) {
+        if (Math.hypot(x - startX, y - startY) < DRAG_THRESHOLD) return;
+        hasDragged = true;
+        strokes.push(currentStroke);
+      }
+
+      const last = currentStroke.points[currentStroke.points.length - 1];
+      if (Math.hypot(x - last.x, y - last.y) < 1.5) return;
+
+      currentStroke.points.push({ x, y });
+      drawLatestSegment(currentStroke);
+    });
+
+    function finishPointer(event, allowNavigate) {
+      if (event.pointerId !== activePointerId) return;
+      const shouldNavigate = allowNavigate && !hasDragged;
+
+      if (hasDragged && currentStroke && currentStroke.points.length >= 2) {
+        const last = currentStroke.points[currentStroke.points.length - 1];
+        const prev = currentStroke.points[currentStroke.points.length - 2];
+        applyStrokeStyle(currentStroke.color, currentStroke.width);
+        ctx.beginPath();
+        ctx.moveTo((prev.x + last.x) / 2, (prev.y + last.y) / 2);
+        ctx.lineTo(last.x, last.y);
+        ctx.stroke();
+      }
+
+      try {
+        if (stage.hasPointerCapture(event.pointerId)) {
+          stage.releasePointerCapture(event.pointerId);
+        }
+      } catch {
+        // Ignore release errors.
+      }
+
+      activePointerId = null;
+      currentStroke = null;
+      hasDragged = false;
+
+      if (shouldNavigate) {
+        navigateToPortfolio();
+      }
+    }
+
+    stage.addEventListener("pointerup", (event) => finishPointer(event, true));
+    stage.addEventListener("pointercancel", (event) => finishPointer(event, false));
+
+    // Prevent clicks on any landing UI control from bubbling into stage handlers
+    document.querySelectorAll("[data-landing-ui]").forEach((el) => {
+      el.addEventListener("pointerdown", (event) => event.stopPropagation());
+    });
+
+    const swatches = Array.from(document.querySelectorAll(".swatch-btn[data-draw-color]"));
+    swatches.forEach((btn) => {
+      btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const color = btn.dataset.drawColor;
+        const name = btn.dataset.colorName || "selected";
+        if (!color) return;
+        currentColor = color;
+        swatches.forEach((s) => s.setAttribute("aria-pressed", String(s === btn)));
+        announce(`Selected ${name} ink.`);
+      });
+    });
+
+    const clearBtn = $("draw-clear-btn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        strokes = [];
+        currentStroke = null;
+        hasDragged = false;
+        const w = stage.clientWidth || window.innerWidth;
+        const h = stage.clientHeight || window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+        announce("Drawing canvas cleared.");
+      });
+    }
+
+    const enterBtn = $("landing-enter-btn");
+    if (enterBtn) {
+      enterBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (
+          event.button === 0 &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          !event.altKey
+        ) {
+          event.preventDefault();
+          navigateToPortfolio();
+        }
+      });
+    }
+
+    window.addEventListener("resize", resizeAndRedraw);
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        navigating = false;
+        document.body.classList.remove("is-leaving");
+        resizeAndRedraw();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+   * 4-Color Swiss Shutter Page Transition
+   * --------------------------------------------------------------------- */
+  let isTransitioning = false;
+
+  function resetShutterOverlay() {
+    document.documentElement.classList.remove(
+      "is-shutter-entering",
+      "is-shutter-covering",
+      "shutter-dir-down"
+    );
+    const overlay = $("shutter-overlay");
+    if (overlay) overlay.classList.remove("is-active");
+    isTransitioning = false;
+  }
+
+  function navigateWithShutter(url, dir) {
+    if (isTransitioning) return;
+    const overlay = $("shutter-overlay");
+    if (!overlay || prefersReducedMotion()) {
+      window.location.href = url;
+      return;
+    }
+
+    isTransitioning = true;
+    const isDown = dir === "down";
+    const lastBar = overlay.querySelector(isDown ? ".shutter-bar-1" : ".shutter-bar-4");
+
+    document.documentElement.classList.remove("is-shutter-entering", "shutter-dir-down");
+    if (isDown) document.documentElement.classList.add("shutter-dir-down");
+    document.documentElement.classList.add("is-shutter-covering");
+    overlay.classList.remove("is-active");
+
+    let gone = false;
+    function go() {
+      if (gone) return;
+      gone = true;
+      try {
+        window.sessionStorage.setItem(
+          SHUTTER_KEY,
+          JSON.stringify({ ts: Date.now(), dir: isDown ? "down" : "up" })
+        );
+      } catch {
+        // Ignore storage errors.
+      }
+      window.location.href = url;
+    }
+
+    const fallback = window.setTimeout(go, 600);
+    if (lastBar) {
+      lastBar.addEventListener(
+        "transitionend",
+        (event) => {
+          if (event.propertyName === "transform") {
+            window.clearTimeout(fallback);
+            go();
+          }
+        },
+        { once: true }
+      );
+    }
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        overlay.classList.add("is-active");
+      });
+    });
+  }
+
+  function playShutterEnterIfNeeded() {
+    const overlay = $("shutter-overlay");
+    let payload = null;
+
+    try {
+      const raw = window.sessionStorage.getItem(SHUTTER_KEY);
+      if (raw) {
+        window.sessionStorage.removeItem(SHUTTER_KEY);
+        const parsed = JSON.parse(raw);
+        if (parsed && Date.now() - parsed.ts < 4000) {
+          payload = parsed;
+        }
+      }
+    } catch {
+      payload = null;
+    }
+
+    if (!overlay || !payload || prefersReducedMotion()) {
+      resetShutterOverlay();
+      return;
+    }
+
+    const isDown = payload.dir === "down";
+    const lastBar = overlay.querySelector(isDown ? ".shutter-bar-1" : ".shutter-bar-4");
+
+    document.documentElement.classList.remove("is-shutter-covering", "shutter-dir-down");
+    if (isDown) document.documentElement.classList.add("shutter-dir-down");
+    document.documentElement.classList.add("is-shutter-entering");
+    overlay.classList.remove("is-active");
+
+    let cleaned = false;
+    function done() {
+      if (cleaned) return;
+      cleaned = true;
+      resetShutterOverlay();
+    }
+
+    const fallback = window.setTimeout(done, 700);
+    if (lastBar) {
+      lastBar.addEventListener(
+        "transitionend",
+        (event) => {
+          if (event.propertyName === "transform") {
+            window.clearTimeout(fallback);
+            done();
+          }
+        },
+        { once: true }
+      );
+    }
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        overlay.classList.add("is-active");
+      });
+    });
+  }
+
+  function setupTransitionLinks() {
+    document.querySelectorAll('a[href="./index.html"]').forEach((link) => {
+      link.addEventListener("click", (event) => {
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+        event.preventDefault();
+        navigateWithShutter("./index.html", "down");
+      });
+    });
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        try {
+          window.sessionStorage.removeItem(SHUTTER_KEY);
+        } catch {
+          // Ignore.
+        }
+        resetShutterOverlay();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
    * Active Navigation Highlight
    * --------------------------------------------------------------------- */
   function setupSectionObserver() {
@@ -1706,7 +2092,7 @@
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 960 && state.mobileMenuOpen) {
+      if (window.innerWidth > 1080 && state.mobileMenuOpen) {
         closeMobileMenu();
       }
     });
@@ -1726,7 +2112,10 @@
     setupPopDelegation();
     bindEvents();
     setupPixelTrail();
+    setupLandingCanvas();
+    setupTransitionLinks();
     setupSectionObserver();
+    playShutterEnterIfNeeded();
   }
 
   if (document.readyState === "loading") {

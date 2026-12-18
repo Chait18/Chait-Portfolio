@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chaitanya Sonawane — Full Stack Software Developer Portfolio</title>
+  <title>[YOUR NAME] — [YOUR ROLE] Portfolio</title>
   <meta
     name="description"
-    content="Portfolio of Chaitanya Sonawane, Full Stack Software Developer, featuring selected work in Full Stack Java Development."
+    content="Portfolio of [YOUR NAME], [YOUR ROLE], featuring selected work in [YOUR FIELDS OR SPECIALTIES]."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,376 +14,154 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
+  <script>
+    (function () {
+      try {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var raw = sessionStorage.getItem("graphic_portfolio_shutter_v1");
+        if (!raw) return;
+        var data = JSON.parse(raw);
+        if (data && Date.now() - data.ts < 4000) {
+          document.documentElement.classList.add("is-shutter-entering");
+          if (data.dir === "down") document.documentElement.classList.add("shutter-dir-down");
+          window.setTimeout(function () {
+            document.documentElement.classList.remove("is-shutter-entering", "shutter-dir-down");
+          }, 1500);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./styles.css" />
   <script src="./content.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
-<body id="top">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+<body class="landing-page">
+  <!-- 4-Color Swiss Shutter transition overlay -->
+  <div id="shutter-overlay" class="shutter-overlay" aria-hidden="true">
+    <div class="shutter-bar shutter-bar-1"></div>
+    <div class="shutter-bar shutter-bar-2"></div>
+    <div class="shutter-bar shutter-bar-3"></div>
+    <div class="shutter-bar shutter-bar-4"></div>
+  </div>
 
-  <!-- Polite live region for bookmark and clipboard feedback -->
+  <a class="skip-link" href="#landing-enter-btn">Skip to enter portfolio</a>
+
+  <!-- Polite live region for toggle, color selection, and clear feedback -->
   <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Optional cursor pixel trail canvas (toggled from header) -->
+  <!-- Shared cursor pixel trail canvas -->
   <canvas id="pixel-trail-canvas" class="pixel-trail-canvas" aria-hidden="true"></canvas>
 
-  <!-- Sticky Header & Navigation -->
-  <header class="site-header">
-    <div class="header-inner container">
-      <a class="brand" href="#top" aria-label="Go to top of portfolio">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
-            <rect x="0" y="0" width="11" height="11" fill="#111111" />
-            <rect x="13" y="0" width="11" height="11" fill="#0038FF" />
-            <rect x="0" y="13" width="11" height="11" fill="#FF4D00" />
-            <rect x="13" y="13" width="11" height="11" fill="#111111" />
-          </svg>
-        </span>
-        <span class="brand-name" data-bind="name">Chaitanya Sonawane</span>
-      </a>
-
-      <nav class="primary-nav" aria-label="Primary navigation">
-        <ul class="nav-list">
-          <li><a class="nav-link" href="#work" data-section="work"><span class="nav-index" aria-hidden="true">01</span> Work</a></li>
-          <li><a class="nav-link" href="#about" data-section="about"><span class="nav-index" aria-hidden="true">02</span> About</a></li>
-          <li><a class="nav-link" href="#skills" data-section="skills"><span class="nav-index" aria-hidden="true">03</span> Skills</a></li>
-          <li><a class="nav-link" href="#contact" data-section="contact"><span class="nav-index" aria-hidden="true">04</span> Contact</a></li>
-        </ul>
-      </nav>
-
-      <div class="header-actions">
-        <button
-          type="button"
-          id="pixel-trail-btn"
-          class="btn-pixel-toggle"
-          aria-pressed="false"
-          aria-label="Toggle pixel cursor animation"
-        >
-          <svg class="icon-pixels" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
-            <rect class="px-orange" x="0" y="0" width="7" height="7" />
-            <rect class="px-blue" x="9" y="0" width="7" height="7" />
-            <rect class="px-green" x="0" y="9" width="7" height="7" />
-            <rect class="px-black" x="9" y="9" width="7" height="7" />
-          </svg>
-          <span class="pixel-btn-label">Pixels</span>
-          <span id="pixel-trail-state" class="state-pill" aria-hidden="true">OFF</span>
-        </button>
-
-        <button
-          type="button"
-          id="open-saved-btn"
-          class="btn-saved-toggle"
-          aria-haspopup="dialog"
-          aria-expanded="false"
-          aria-controls="saved-drawer"
-          aria-label="Open saved projects, 0 saved"
-        >
-          <svg class="icon-bookmark" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
-            <path d="M4 2.5h12v15l-6-4-6 4v-15z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="miter" />
-          </svg>
-          <span>Saved</span>
-          <span id="header-saved-count" class="count-pill" aria-hidden="true">0</span>
-        </button>
-
-        <button
-          type="button"
-          id="mobile-menu-btn"
-          class="btn-menu-toggle"
-          aria-expanded="false"
-          aria-controls="mobile-nav"
-          aria-label="Toggle navigation menu"
-        >
-          <span class="menu-label">Menu</span>
-        </button>
-      </div>
+  <!-- Minimal top bar: brand mark + shared Pixels toggle -->
+  <header class="landing-header">
+    <div class="landing-brand" aria-hidden="true">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
+          <rect x="0" y="0" width="11" height="11" fill="#111111" />
+          <rect x="13" y="0" width="11" height="11" fill="#0038FF" />
+          <rect x="0" y="13" width="11" height="11" fill="#FF4D00" />
+          <rect x="13" y="13" width="11" height="11" fill="#111111" />
+        </svg>
+      </span>
+      <span class="landing-year" id="footer-year">[YEAR]</span>
     </div>
 
-    <!-- Mobile Navigation Panel -->
-    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
-      <ul class="mobile-nav-list container">
-        <li><a class="mobile-nav-link" href="#work" data-section="work"><span class="nav-index" aria-hidden="true">01</span> Selected Work</a></li>
-        <li><a class="mobile-nav-link" href="#about" data-section="about"><span class="nav-index" aria-hidden="true">02</span> About</a></li>
-        <li><a class="mobile-nav-link" href="#skills" data-section="skills"><span class="nav-index" aria-hidden="true">03</span> Skills</a></li>
-        <li><a class="mobile-nav-link" href="#contact" data-section="contact"><span class="nav-index" aria-hidden="true">04</span> Contact</a></li>
-      </ul>
-    </nav>
+    <button
+      type="button"
+      id="pixel-trail-btn"
+      class="btn-pixel-toggle"
+      aria-pressed="false"
+      aria-label="Toggle pixel cursor and pop animations"
+      data-landing-ui
+    >
+      <svg class="icon-pixels" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+        <rect class="px-orange" x="0" y="0" width="7" height="7" />
+        <rect class="px-blue" x="9" y="0" width="7" height="7" />
+        <rect class="px-green" x="0" y="9" width="7" height="7" />
+        <rect class="px-black" x="9" y="9" width="7" height="7" />
+      </svg>
+      <span class="pixel-btn-label">Pixels</span>
+      <span id="pixel-trail-state" class="state-pill" aria-hidden="true">OFF</span>
+    </button>
   </header>
 
-  <main id="main-content" tabindex="-1">
+  <!-- Full-screen interactive drawing stage -->
+  <main
+    id="landing-stage"
+    class="landing-stage"
+    aria-label="Interactive drawing canvas. Drag to draw, or click anywhere to enter portfolio."
+  >
+    <canvas id="draw-canvas" class="draw-canvas" aria-hidden="true"></canvas>
+
+    <div class="landing-center">
+      <h1 id="landing-title" class="hero-title landing-title" data-bind="name">[YOUR NAME]</h1>
+    </div>
+
     <noscript>
-      <div class="noscript-banner">
-        <div class="container">
-          JavaScript is disabled. Enable JavaScript to load entries from <code>content.js</code> and save bookmarked projects in local storage.
-        </div>
+      <div class="landing-noscript" data-landing-ui>
+        JavaScript is disabled. <a href="./portfolio.html">Enter portfolio →</a>
       </div>
     </noscript>
-
-    <!-- Intro / Hero -->
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="hero-grid container">
-        <div class="hero-main">
-          <div class="hero-eyebrow">
-            <span class="eyebrow-tag" id="hero-label">PORTFOLIO</span>
-            <span class="eyebrow-sep" aria-hidden="true">/</span>
-            <span class="eyebrow-role" id="hero-role">Full Stack Software Developer</span>
-          </div>
-
-          <h1 id="hero-heading" class="hero-title" data-bind="name">Chaitanya Sonawane</h1>
-
-          <p class="hero-specialties">
-            <span class="meta-kicker">Focus</span>
-            <span id="hero-specialties">Full Stack Java Developer</span>
-          </p>
-
-          <p class="hero-bio" id="hero-bio">
-            [SHORT BIO] — Replace this with a concise introduction describing who you are, what you focus on, and the kind of work you make.
-          </p>
-
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="#work">
-              <span id="hero-primary-cta">Explore selected work</span>
-              <span aria-hidden="true">→</span>
-            </a>
-            <a class="btn btn-secondary" href="#contact">
-              <span id="hero-secondary-cta">Get in touch</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="hero-aside" aria-label="Portfolio summary block">
-          <div id="hero-graphic" class="hero-graphic">
-            <!-- Pure geometric pixel/grid graphic fallback — replaced when identity.portrait is set -->
-            <svg viewBox="0 0 400 320" class="hero-svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-              <rect width="400" height="320" fill="#0038FF" />
-              <!-- Subtle structural grid lines -->
-              <g stroke="#F6F4EF" stroke-opacity="0.28" stroke-width="1">
-                <line x1="100" y1="0" x2="100" y2="320" />
-                <line x1="200" y1="0" x2="200" y2="320" />
-                <line x1="300" y1="0" x2="300" y2="320" />
-                <line x1="0" y1="80" x2="400" y2="80" />
-                <line x1="0" y1="160" x2="400" y2="160" />
-                <line x1="0" y1="240" x2="400" y2="240" />
-              </g>
-              <!-- Geometric modular blocks -->
-              <rect x="40" y="40" width="60" height="60" fill="#F6F4EF" />
-              <rect x="100" y="100" width="100" height="60" fill="#111111" />
-              <rect x="200" y="40" width="100" height="40" fill="#FF4D00" />
-              <rect x="200" y="160" width="100" height="80" fill="#F6F4EF" />
-              <rect x="300" y="80" width="60" height="80" fill="#111111" />
-              <rect x="300" y="240" width="60" height="40" fill="#FF4D00" />
-              <rect x="40" y="160" width="60" height="120" fill="none" stroke="#F6F4EF" stroke-width="2" />
-              <circle cx="150" cy="240" r="36" fill="#FF4D00" />
-              <rect x="142" y="232" width="16" height="16" fill="#111111" />
-              <!-- Registration marks -->
-              <g stroke="#F6F4EF" stroke-width="1.5">
-                <line x1="18" y1="24" x2="30" y2="24" />
-                <line x1="24" y1="18" x2="24" y2="30" />
-                <line x1="370" y1="296" x2="382" y2="296" />
-                <line x1="376" y1="290" x2="376" y2="302" />
-              </g>
-            </svg>
-          </div>
-
-          <dl class="hero-specs">
-            <div class="spec-row">
-              <dt>Role</dt>
-              <dd id="spec-role">Full Stack Software Developer</dd>
-            </div>
-            <div class="spec-row">
-              <dt>Disciplines</dt>
-              <dd id="spec-specialties">Full Stack Java Developer</dd>
-            </div>
-            <div class="spec-row">
-              <dt>Status</dt>
-              <dd id="spec-availability">Fresher — Open to All Opportunities</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-
-      <!-- Static index ruler strip -->
-      <div class="index-strip" aria-label="Section index">
-        <div class="index-strip-grid container">
-          <a href="#work" class="index-cell"><span aria-hidden="true">01</span> Selected Work</a>
-          <a href="#about" class="index-cell"><span aria-hidden="true">02</span> About</a>
-          <a href="#skills" class="index-cell"><span aria-hidden="true">03</span> Skills</a>
-          <a href="#contact" class="index-cell"><span aria-hidden="true">04</span> Contact</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 01. Selected Work -->
-    <section id="work" class="section section-work" aria-labelledby="work-heading">
-      <div class="container">
-        <div class="section-header section-header-split">
-          <div class="section-heading-group">
-            <span class="section-num section-num-dark" aria-hidden="true">01</span>
-            <div>
-              <h2 id="work-heading" class="section-title">Selected Work</h2>
-              <p id="work-intro" class="section-intro"></p>
-            </div>
-          </div>
-
-          <div class="filter-bar" role="group" aria-label="Filter projects">
-            <button type="button" id="filter-all" class="filter-btn" aria-pressed="true">
-              All <span id="filter-all-count" class="filter-count">0</span>
-            </button>
-            <button type="button" id="filter-saved" class="filter-btn" aria-pressed="false">
-              Saved <span id="filter-saved-count" class="filter-count">0</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="projects-grid" class="projects-grid" aria-live="off"></div>
-
-        <div id="projects-empty" class="empty-state" hidden>
-          <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false">
-            <path d="M5 3h14v18l-7-4.5L5 21V3z" fill="none" stroke="currentColor" stroke-width="1.75" />
-          </svg>
-          <h3>No saved projects yet</h3>
-          <p>Select <strong>Save</strong> on any project card to bookmark it for later. Picks are stored in your browser with no account required.</p>
-          <button type="button" id="empty-show-all" class="btn btn-primary">Show all projects</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02. About -->
-    <section id="about" class="section section-about" aria-labelledby="about-heading">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-heading-group">
-            <span class="section-num section-num-orange" aria-hidden="true">02</span>
-            <h2 id="about-heading" class="section-title">About</h2>
-          </div>
-        </div>
-
-        <div class="about-grid">
-          <div class="about-statement-card">
-            <div class="statement-corner" aria-hidden="true"></div>
-            <p id="about-statement" class="about-statement"></p>
-            <p id="about-statement-caption" class="about-statement-caption"></p>
-          </div>
-
-          <div class="about-content">
-            <div class="about-bio-block">
-              <h3 id="about-bio-heading" class="sub-heading">Background</h3>
-              <div id="about-bio-paragraphs" class="bio-paragraphs"></div>
-            </div>
-
-            <div class="about-columns">
-              <div class="about-col">
-                <h3 id="about-interests-heading" class="sub-heading">Interests</h3>
-                <ul id="about-interests-list" class="interests-list"></ul>
-              </div>
-
-              <div class="about-col">
-                <h3 id="about-approach-heading" class="sub-heading">Approach</h3>
-                <ol id="about-approach-list" class="approach-list"></ol>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03. Skills -->
-    <section id="skills" class="section section-skills" aria-labelledby="skills-heading">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-heading-group">
-            <span class="section-num section-num-blue" aria-hidden="true">03</span>
-            <div>
-              <h2 id="skills-heading" class="section-title">Skills</h2>
-              <p id="skills-intro" class="section-intro"></p>
-            </div>
-          </div>
-        </div>
-
-        <div id="skills-grid" class="skills-grid"></div>
-      </div>
-    </section>
-
-    <!-- 04. Contact -->
-    <section id="contact" class="section section-contact" aria-labelledby="contact-heading">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-heading-group">
-            <span class="section-num section-num-dark" aria-hidden="true">04</span>
-            <h2 id="contact-heading" class="section-title">Contact</h2>
-          </div>
-        </div>
-
-        <p id="contact-prompt" class="contact-prompt"></p>
-
-        <div class="contact-email-row">
-          <div id="contact-email-slot" class="contact-email-slot"></div>
-          <button type="button" id="copy-email-btn" class="btn btn-dark">Copy email</button>
-        </div>
-
-        <div class="contact-links-wrap">
-          <h3 id="contact-links-heading" class="contact-sub-heading">Portfolio links</h3>
-          <div id="contact-links-grid" class="contact-links-grid"></div>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p class="footer-meta">
-        <span data-bind="name">Chaitanya Sonawane</span>
-        <span aria-hidden="true">—</span>
-        <span id="footer-year">[YEAR]</span>
-      </p>
-      <p id="footer-storage-note" class="footer-note"></p>
-      <a class="footer-top-link" href="#top">
-        <span id="footer-back-to-top">Back to top</span>
-        <span aria-hidden="true">↑</span>
-      </a>
+  <!-- Compact bottom controls -->
+  <footer class="landing-footer">
+    <div class="draw-toolbar" role="toolbar" aria-label="Drawing controls" data-landing-ui>
+      <div class="swatch-group" role="group" aria-label="Ink color">
+        <button
+          type="button"
+          class="swatch-btn"
+          data-draw-color="#111111"
+          data-color-name="black"
+          aria-label="Black ink"
+          aria-pressed="true"
+          style="--swatch: #111111;"
+        ></button>
+        <button
+          type="button"
+          class="swatch-btn"
+          data-draw-color="#FF4D00"
+          data-color-name="orange"
+          aria-label="Orange ink"
+          aria-pressed="false"
+          style="--swatch: #FF4D00;"
+        ></button>
+        <button
+          type="button"
+          class="swatch-btn"
+          data-draw-color="#0038FF"
+          data-color-name="blue"
+          aria-label="Blue ink"
+          aria-pressed="false"
+          style="--swatch: #0038FF;"
+        ></button>
+        <button
+          type="button"
+          class="swatch-btn"
+          data-draw-color="#18A068"
+          data-color-name="green"
+          aria-label="Green ink"
+          aria-pressed="false"
+          style="--swatch: #18A068;"
+        ></button>
+      </div>
+
+      <button type="button" id="draw-clear-btn" class="btn-clear-canvas" aria-label="Clear drawing canvas">
+        Clear
+      </button>
     </div>
+
+    <p class="landing-hint" aria-hidden="true">Drag to draw · Click anywhere to enter</p>
+
+    <a
+      id="landing-enter-btn"
+      class="btn btn-primary landing-enter-btn"
+      href="./portfolio.html"
+      data-landing-ui
+    >
+      <span>Enter portfolio</span>
+      <span aria-hidden="true">→</span>
+    </a>
   </footer>
-
-  <!-- Saved Projects Drawer -->
-  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
-  <aside
-    id="saved-drawer"
-    class="saved-drawer"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="saved-drawer-title"
-    aria-describedby="saved-drawer-desc"
-    hidden
-  >
-    <div class="drawer-header">
-      <div class="drawer-title-group">
-        <h2 id="saved-drawer-title">Saved Projects</h2>
-        <span id="drawer-saved-count" class="count-pill count-pill-orange">0</span>
-      </div>
-      <button type="button" id="close-saved-btn" class="btn-close-drawer" aria-label="Close saved projects">
-        Close <span aria-hidden="true">×</span>
-      </button>
-    </div>
-
-    <p id="saved-drawer-desc" class="drawer-desc">
-      Stored locally in this browser. No account required.
-    </p>
-
-    <div class="drawer-body">
-      <ul id="saved-drawer-list" class="saved-list"></ul>
-      <div id="saved-drawer-empty" class="drawer-empty" hidden>
-        <p>You have not saved any projects yet.</p>
-        <p>Use the <strong>Save</strong> button on any project card to collect work you want to revisit.</p>
-      </div>
-    </div>
-
-    <div class="drawer-footer">
-      <button type="button" id="drawer-filter-btn" class="btn btn-secondary btn-full">
-        View saved in grid
-      </button>
-      <button type="button" id="drawer-clear-btn" class="btn btn-danger btn-full" hidden>
-        Clear all saved
-      </button>
-    </div>
-  </aside>
 </body>
 </html>
