@@ -1690,6 +1690,14 @@
     stage.addEventListener("pointerup", (event) => finishPointer(event, true));
     stage.addEventListener("pointercancel", (event) => finishPointer(event, false));
 
+    window.addEventListener(
+      "wheel",
+      (event) => {
+        if (event.deltaY > 0) navigateToPortfolio();
+      },
+      { passive: true }
+    );
+
     // Prevent clicks on any landing UI control from bubbling into stage handlers
     document.querySelectorAll("[data-landing-ui]").forEach((el) => {
       el.addEventListener("pointerdown", (event) => event.stopPropagation());

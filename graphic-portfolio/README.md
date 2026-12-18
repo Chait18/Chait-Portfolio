@@ -4,7 +4,7 @@ A lightweight, single-page digital portfolio built with semantic HTML, CSS, and 
 
 ## Files
 
-- `index.html` — Interactive full-screen landing canvas where visitors can drag to draw, toggle the `Pixels` animation, and click anywhere (or press **Enter portfolio**) to enter the site.
+- `index.html` — Interactive full-screen landing canvas where visitors can drag to draw, toggle the `Pixels` animation, and scroll down or click anywhere (or press **Enter portfolio**) to enter the site.
 - `portfolio.html` — Main semantic portfolio page, navigation, sections, and accessible saved-projects drawer.
 - `styles.css` — Strict grid layout, single sans-serif typography (`Inter` with system grotesque fallback), bold four-color palette (warm white, near-black, electric blue, vivid orange), responsive breakpoints, and `prefers-reduced-motion` support.
 - `content.js` — **Single file to edit** for your name, role, bio, projects, skills, email, and links. All missing details are left as editable bracketed placeholders.
